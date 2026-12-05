@@ -38,7 +38,9 @@ def run(session):
         adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
     else:
         adv_pkgs = ['herdr', 'zoxide']
-    description = """
+    description = f"""
+    platform: {platform}
+
     This will install
     neovim, python(uv), nodejs, and"""
     print(cyan(description))
