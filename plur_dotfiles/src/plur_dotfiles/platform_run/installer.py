@@ -36,6 +36,8 @@ def run(session):
         adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
     elif platform.startswith('arch'):
         adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
+    elif platform.startswith('fedora'):
+        adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
     else:
         adv_pkgs = ['herdr', 'zoxide']
     description = f"""
