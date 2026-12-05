@@ -1,6 +1,7 @@
 import os
 import sys
-from mini.ansi_colors import red
+from mini.menu import get_y_n, choose_num
+from mini.ansi_colors import red, cyan
 from plur import base_shell
 from plur_dotfiles.clitools import nvim, tmux
 DOTDIR_PATH = os.environ.get('DOTDIR_PATH') 
@@ -8,20 +9,55 @@ if not DOTDIR_PATH:
     print(red('env DOTDIR_PATH is needed'))
     sys.exit(1)
 
-def install_vim_tmux_zoxide_nvim(session):
-    if session.platform == 'almalinux10':
-        pkgs = ['vim', 'fzf']
-        tmux.install_tmux_appimage()(session)
-        base_shell.run(session, 'curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh')
+def install_not_pkgs(session, pkgs):
+    platform = session.platform
+    if platform == 'almalinux10':
+        if 'tmux' in pkgs:
+            pkgs.remove('tmux')
+            tmux.install_tmux_appimage()(session)
+        if 'zoxide' in pkgs:
+            pkgs.remove('zoxide')
+            base_shell.run(session, 'curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh')
+    if 'ghostty' in pkgs:
+        if 'mddog' in pkgs:
+            pkgs.remove('mddog')
+            base_shell.run(session, 'curl -fsSL https://mddog.pages.dev/install.sh | sh')
+        if 'herdr' in pkgs:
+            pkgs.remove('herdr')
+            base_shell.run(session, 'curl -fsSL https://herdr.dev/install.sh | sh')
+    return pkgs
+
+def run(session):
+    base_pkgs = ['vim', 'tmux', 'fzf']
+    platform = session.platform
+    if platform == 'almalinux10':
+        adv_pkgs = ['zoxide']
+    elif platform == 'ubuntu resolute':
+        adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
     else:
-        pkgs = ['vim', 'tmux', 'zoxide', 'fzf']
-    nvim.install_appimage(additional_pkgs=pkgs)(session)
-    lines = [
-        'eval "$(uv generate-shell-completion bash)"',
-        'eval "$(zoxide init bash)"'
+        adv_pkgs = ['zoxide']
+    description = """
+    This will install
+    neovim, python(uv), nodejs, and"""
+    print(cyan(description))
+    menu_list = [
+        ', '.join(base_pkgs),
+        ', '.join(base_pkgs + adv_pkgs),
     ]
-    _ = [base_shell.append_bashrc(session, line) for line in lines]
-    tmux.setup_tmux(session)
-    base_shell.run(session, f'bash {DOTDIR_PATH}/dotsetup.sh')
-    base_shell.run(session, f'bash {DOTDIR_PATH}/nvsetup.sh')
+    num = choose_num(menu_list)
+    pkgs = base_pkgs
+    if num == 2:
+        pkgs = base_pkgs + adv_pkgs
+    if get_y_n("Do you want to continue?"):
+        pkgs = install_not_pkgs(session, pkgs)
+
+        nvim.install_appimage(additional_pkgs=pkgs)(session)
+        lines = [
+            'eval "$(uv generate-shell-completion bash)"',
+            'eval "$(zoxide init bash)"'
+        ]
+        _ = [base_shell.append_bashrc(session, line) for line in lines]
+        tmux.setup_tmux(session)
+        base_shell.run(session, f'bash {DOTDIR_PATH}/dotsetup.sh')
+        base_shell.run(session, f'bash {DOTDIR_PATH}/nvsetup.sh')
 
