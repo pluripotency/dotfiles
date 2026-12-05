@@ -5,7 +5,7 @@ description = "better dotfiles setups"
 readme = "README.md"
 authors = [{ name = "Masayoshi Kokuryo", email = "masakoku@gmail.com" }]
 requires-python = ">=3.15"
-dependencies = ["plur>=0.22"]
+dependencies = ["plur>=0.23"]
 
 [tool.uv.sources]
 plur = { git = "https://github.com/pluripotency/plur" }
