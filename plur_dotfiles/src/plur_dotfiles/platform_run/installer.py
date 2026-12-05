@@ -22,35 +22,34 @@ def install_not_pkgs(session, pkgs):
         if 'mddog' in pkgs:
             pkgs.remove('mddog')
             base_shell.run(session, 'curl -fsSL https://mddog.pages.dev/install.sh | sh')
-        if 'herdr' in pkgs:
-            pkgs.remove('herdr')
-            base_shell.run(session, 'curl -fsSL https://herdr.dev/install.sh | sh')
+    if 'herdr' in pkgs:
+        pkgs.remove('herdr')
+        base_shell.run(session, 'curl -fsSL https://herdr.dev/install.sh | sh')
     return pkgs
 
 def run(session):
     base_pkgs = ['vim', 'tmux', 'fzf']
     platform = session.platform
     if platform == 'almalinux10':
-        adv_pkgs = ['zoxide']
+        adv_pkgs = ['herdr', 'zoxide']
     elif platform == 'ubuntu resolute':
         adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
+    elif platform.startswith('arch'):
+        adv_pkgs = ['ghostty', 'mddog', 'herdr', 'zoxide']
     else:
-        adv_pkgs = ['zoxide']
+        adv_pkgs = ['herdr', 'zoxide']
     description = """
     This will install
     neovim, python(uv), nodejs, and"""
     print(cyan(description))
-    menu_list = [
-        ', '.join(base_pkgs),
-        ', '.join(base_pkgs + adv_pkgs),
+    select_list = [
+        base_pkgs,
+        base_pkgs + adv_pkgs,
     ]
-    num = choose_num(menu_list)
-    pkgs = base_pkgs
-    if num == 2:
-        pkgs = base_pkgs + adv_pkgs
+    num = choose_num([', '.join(pkg) for pkg in select_list])
+    pkgs = select_list[num]
     if get_y_n("Do you want to continue?"):
         pkgs = install_not_pkgs(session, pkgs)
-
         nvim.install_appimage(additional_pkgs=pkgs)(session)
         lines = [
             'eval "$(uv generate-shell-completion bash)"',
